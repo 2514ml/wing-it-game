@@ -1,0 +1,27 @@
+name: WINGIT
+
+options:
+  bundleIdPrefix: uk.co.wingitgame
+  deploymentTarget:
+    iOS: "16.0"
+
+targets:
+  WINGIT:
+    type: application
+    platform: iOS
+    sources:
+      - path: .
+        excludes:
+          - "*.md"
+          - "*.txt"
+          - "*.yaml"
+          - "*.yml"
+          - "*.zip"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: uk.co.wingitgame.app
+        PRODUCT_NAME: WINGIT
+        INFOPLIST_KEY_CFBundleDisplayName: "WING IT!"
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
