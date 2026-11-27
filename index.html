@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#62d7ee">
+<title>WING IT!</title>
+<style>
+:root{--sky:#62d7ee;--ink:#17324d;--cream:#fff7d6}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#62d7ee;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none}
+body{display:grid;place-items:center}
+#game{position:relative;width:100vw;height:100dvh;max-width:520px;max-height:920px;overflow:hidden;background:linear-gradient(#64d9f0 0%,#b8f2e8 74%,#f8df91 100%);isolation:isolate}
+canvas{width:100%;height:100%;display:block}
+#hud{position:absolute;inset:env(safe-area-inset-top) 0 auto 0;display:flex;justify-content:space-between;padding:14px 18px;color:#17324d;font-weight:900;pointer-events:none;text-shadow:0 2px 0 #fff8}
+.pill{background:#fff9dfd9;border:2px solid #fff;border-radius:999px;padding:7px 13px;box-shadow:0 3px 0 #17324d22}
+#sound{pointer-events:auto;border:0;font-size:18px;color:#17324d}
+#panel{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:#17324d22}
+.card{width:min(88%,360px);text-align:center;background:#fff8df;border:4px solid white;border-radius:28px;padding:25px 22px 22px;box-shadow:0 9px 0 #17324d25;color:#17324d}
+h1{font-size:clamp(42px,12vw,62px);line-height:.95;margin:0 0 8px;font-weight:1000;letter-spacing:-3px;color:#ff8a35;text-shadow:0 4px 0 #e95b3e}
+h2{margin:0 0 8px;font-size:28px}
+p{margin:9px 0 18px;line-height:1.4;font-weight:650}
+button{font:inherit;font-weight:900;border:0;border-radius:999px;background:#ff8b38;color:white;padding:14px 27px;box-shadow:0 5px 0 #d95d2d;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #d95d2d}
+.small{font-size:12px;opacity:.7;margin:16px 0 0}
+#hint{position:absolute;bottom:calc(15px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#17324d;font-size:12px;font-weight:800;text-shadow:0 1px 0 #fff8;pointer-events:none}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="c" aria-label="WING IT arcade game"></canvas>
+<div id="hud" class="hidden"><div class="pill">SCORE <span id="score">0</span></div><button id="sound" class="pill" aria-label="Toggle sound">🔊</button><div class="pill">BEST <span id="best">0</span></div></div>
+<div id="panel"><div class="card"><h1>WING IT!</h1><p>A tiny bird. A big adventure.<br>Tap to flap and dodge the gates!</p><button id="start">LET'S FLY!</button><div class="small">Made for thumbs • Free to play</div></div></div>
+<div id="hint" class="hidden">TAP ANYWHERE TO FLAP</div>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+const panel=document.getElementById('panel'),startBtn=document.getElementById('start'),hud=document.getElementById('hud'),hint=document.getElementById('hint');
+const scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),soundBtn=document.getElementById('sound');
+let W=0,H=0,dpr=1,state='ready',bird,obstacles=[],score=0,best=Number(localStorage.getItem('wingitBest')||0),last=0,spawn=0,ground=0,muted=false,audio=null;
+bestEl.textContent=best;
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ground=H-48;if(!bird)resetBird();}
+function resetBird(){bird={x:W*.29,y:H*.43,vy:0,r:17,rot:0};}
+function tone(freq=500,dur=.07){if(muted)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.045,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
+function start(){state='playing';score=0;spawn=0;obstacles=[];resetBird();scoreEl.textContent='0';panel.classList.add('hidden');hud.classList.remove('hidden');hint.classList.remove('hidden');flap();last=performance.now();}
+function flap(){if(state==='ready'){start();return}if(state==='over'){return}if(state==='playing'){bird.vy=-H*.48;tone(620,.06)}}
+function end(){state='over';tone(150,.2);if(score>best){best=score;localStorage.setItem('wingitBest',best);bestEl.textContent=best}
+panel.innerHTML=`<div class="card"><h2>GOOD TRY!</h2><h1 style="font-size:54px">${score}</h1><p>${score===0?'Every great flyer starts somewhere!':'You flew through '+score+' gate'+(score===1?'':'s')+'!'}</p><button id="again">FLY AGAIN</button><div class="small">Best flight: ${best}</div></div>`;panel.classList.remove('hidden');document.getElementById('again').addEventListener('click',e=>{e.stopPropagation();start()});hint.classList.add('hidden')}
+function cloud(x,y,s){ctx.fillStyle='#ffffffa8';ctx.beginPath();ctx.arc(x,y,18*s,0,Math.PI*2);ctx.arc(x+20*s,y-9*s,23*s,0,Math.PI*2);ctx.arc(x+44*s,y,17*s,0,Math.PI*2);ctx.fill()}
+function drawBackground(t){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#58d4ed');g.addColorStop(.72,'#b5f0df');g.addColorStop(1,'#f8d88c');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+cloud((W*.15+(t*.012)%(W+100))-50,H*.18,.75);cloud((W*.68-(t*.008)%(W+100))+50,H*.31,.55);
+ctx.fillStyle='#8bdc9b';ctx.beginPath();ctx.moveTo(0,ground-40);for(let x=0;x<=W+20;x+=20)ctx.lineTo(x,ground-35-Math.sin(x*.018+t*.0004)*18);ctx.lineTo(W,ground);ctx.lineTo(0,ground);ctx.fill();
+ctx.fillStyle='#f5c76d';ctx.fillRect(0,ground,W,H-ground);ctx.fillStyle='#fff0bd';for(let x=0;x<W;x+=28)ctx.fillRect((x-(t*.12)%28),ground+12,13,4);
+}
+function drawBird(){ctx.save();ctx.translate(bird.x,bird.y);ctx.rotate(bird.rot);ctx.fillStyle='#ffbd35';ctx.strokeStyle='#d87926';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,19,15,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#f28c35';ctx.beginPath();ctx.ellipse(-7,5,9,6,-.5,0,Math.PI*2);ctx.fill();ctx.fillStyle='white';ctx.beginPath();ctx.arc(8,-6,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#17324d';ctx.beginPath();ctx.arc(10,-6,2.5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ff7048';ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(27,4);ctx.lineTo(16,8);ctx.closePath();ctx.fill();ctx.restore()}
+function drawGate(o){const w=58;ctx.fillStyle='#28b86d';ctx.strokeStyle='#147d59';ctx.lineWidth=4;let topH=o.gapY-o.gap/2,bottomY=o.gapY+o.gap/2;ctx.fillRect(o.x,0,w,topH);ctx.strokeRect(o.x,0,w,topH);ctx.fillRect(o.x,bottomY,w,ground-bottomY);ctx.strokeRect(o.x,bottomY,w,ground-bottomY);ctx.fillStyle='#56dc83';ctx.fillRect(o.x-5,topH-18,w+10,18);ctx.strokeRect(o.x-5,topH-18,w+10,18);ctx.fillRect(o.x-5,bottomY,w+10,18);ctx.strokeRect(o.x-5,bottomY,w+10,18)}
+function update(dt,t){if(state!=='playing')return;const speed=Math.min(245,W*.57);bird.vy+=H*1.55*dt;bird.y+=bird.vy*dt;bird.rot=Math.min(.9,Math.max(-.55,bird.vy/600));
+spawn+=dt;if(spawn>1.48){spawn=0;const gap=Math.max(142,H*.23);const min=100+gap/2,max=ground-85-gap/2;obstacles.push({x:W+20,gapY:min+Math.random()*(max-min),gap,passed:false})}
+for(const o of obstacles){o.x-=speed*dt;if(!o.passed&&o.x+58<bird.x){o.passed=true;score++;scoreEl.textContent=score;tone(850,.05)}
+const bx=bird.x,by=bird.y,r=bird.r;const inX=bx+r>o.x-4&&bx-r<o.x+62;if(inX&&(by-r<o.gapY-o.gap/2+4||by+r>o.gapY+o.gap/2-4))return end()}
+obstacles=obstacles.filter(o=>o.x>-80);if(bird.y+bird.r>ground||bird.y-bird.r<0)return end()}
+function render(t){drawBackground(t);for(const o of obstacles)drawGate(o);if(bird)drawBird();if(state==='ready'){bird.y=H*.43+Math.sin(t*.003)*7;drawBird()} }
+function loop(t){const dt=Math.min((t-last)/1000||0,.035);last=t;if(state==='playing')update(dt,t);render(t);requestAnimationFrame(loop)}
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='over')return;flap()});
+startBtn.addEventListener('click',start);
+soundBtn.addEventListener('click',e=>{e.stopPropagation();muted=!muted;soundBtn.textContent=muted?'🔇':'🔊';if(!muted)tone()});
+window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();flap()}});
+window.addEventListener('resize',resize);resize();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
