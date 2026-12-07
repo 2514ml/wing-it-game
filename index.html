@@ -1,74 +1,176 @@
-<!doctype html>
-<html lang="en-GB">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#62d7ee">
-<title>WING IT!</title>
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#63d8f0"><title>WING IT! — Sky Adventure</title>
 <style>
-:root{--sky:#62d7ee;--ink:#17324d;--cream:#fff7d6}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#62d7ee;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none}
-body{display:grid;place-items:center}
-#game{position:relative;width:100vw;height:100dvh;max-width:520px;max-height:920px;overflow:hidden;background:linear-gradient(#64d9f0 0%,#b8f2e8 74%,#f8df91 100%);isolation:isolate}
-canvas{width:100%;height:100%;display:block}
-#hud{position:absolute;inset:env(safe-area-inset-top) 0 auto 0;display:flex;justify-content:space-between;padding:14px 18px;color:#17324d;font-weight:900;pointer-events:none;text-shadow:0 2px 0 #fff8}
-.pill{background:#fff9dfd9;border:2px solid #fff;border-radius:999px;padding:7px 13px;box-shadow:0 3px 0 #17324d22}
-#sound{pointer-events:auto;border:0;font-size:18px;color:#17324d}
-#panel{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:#17324d22}
-.card{width:min(88%,360px);text-align:center;background:#fff8df;border:4px solid white;border-radius:28px;padding:25px 22px 22px;box-shadow:0 9px 0 #17324d25;color:#17324d}
-h1{font-size:clamp(42px,12vw,62px);line-height:.95;margin:0 0 8px;font-weight:1000;letter-spacing:-3px;color:#ff8a35;text-shadow:0 4px 0 #e95b3e}
-h2{margin:0 0 8px;font-size:28px}
-p{margin:9px 0 18px;line-height:1.4;font-weight:650}
-button{font:inherit;font-weight:900;border:0;border-radius:999px;background:#ff8b38;color:white;padding:14px 27px;box-shadow:0 5px 0 #d95d2d;cursor:pointer}
-button:active{transform:translateY(3px);box-shadow:0 2px 0 #d95d2d}
-.small{font-size:12px;opacity:.7;margin:16px 0 0}
-#hint{position:absolute;bottom:calc(15px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#17324d;font-size:12px;font-weight:800;text-shadow:0 1px 0 #fff8;pointer-events:none}
-.hidden{display:none!important}
-</style>
-</head>
-<body>
-<div id="game">
-<canvas id="c" aria-label="WING IT arcade game"></canvas>
-<div id="hud" class="hidden"><div class="pill">SCORE <span id="score">0</span></div><button id="sound" class="pill" aria-label="Toggle sound">🔊</button><div class="pill">BEST <span id="best">0</span></div></div>
-<div id="panel"><div class="card"><h1>WING IT!</h1><p>A tiny bird. A big adventure.<br>Tap to flap and dodge the gates!</p><button id="start">LET'S FLY!</button><div class="small">Made for thumbs • Free to play</div></div></div>
-<div id="hint" class="hidden">TAP ANYWHERE TO FLAP</div>
-</div>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#63d8f0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none}body{display:grid;place-items:center}#game{position:relative;width:100vw;height:100dvh;max-width:560px;max-height:960px;overflow:hidden}canvas{width:100%;height:100%;display:block}#top{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;color:#17324d;font-weight:950;pointer-events:none}.pill{background:#fff8dded;border:2px solid white;border-radius:999px;padding:7px 12px;box-shadow:0 3px 0 #17324d22}#pause{pointer-events:auto;border:0;font:inherit;color:#17324d}#overlay{position:absolute;inset:0;display:grid;place-items:center;padding:18px;background:#17324d30}.card{width:min(92%,390px);max-height:90%;overflow:auto;text-align:center;background:#fff8df;border:4px solid white;border-radius:27px;padding:22px 20px;color:#17324d;box-shadow:0 9px 0 #17324d25}h1{font-size:clamp(43px,12vw,64px);line-height:.92;margin:0 0 7px;font-weight:1000;letter-spacing:-3px;color:#ff8736;text-shadow:0 4px #e95c3c}h2{font-size:27px;margin:0 0 8px}p{font-weight:650;line-height:1.35;margin:9px 0 16px}button{font:inherit;font-weight:900;border:0;border-radius:999px;background:#ff8736;color:white;padding:12px 18px;box-shadow:0 4px 0 #d85b2e;cursor:pointer;margin:4px}.secondary{background:#45b9a0;box-shadow:0 4px #238b79}.worlds,.birds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.choice{border:3px solid white;border-radius:17px;padding:10px 5px;background:#dff6eb;font-size:13px;font-weight:900;color:#17324d;box-shadow:0 3px #17324d22}.choice.selected{outline:3px solid #ff8736;background:#fff0b6}.choice:disabled{opacity:.42;filter:grayscale(1)}.choice span{display:block;font-size:25px;margin-bottom:3px}.small{font-size:11px;opacity:.7;margin-top:13px}.hidden{display:none!important}#bottom{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:11px;font-weight:900;color:#17324d;text-shadow:0 1px white;pointer-events:none}#special{position:absolute;right:14px;bottom:calc(38px + env(safe-area-inset-bottom));z-index:3;background:#8e82ed;box-shadow:0 4px #6155bd;padding:10px 14px;font-size:12px}#growthStatus{position:absolute;top:calc(78px + env(safe-area-inset-top));left:12px;color:#17324d;font-size:11px;font-weight:950;text-shadow:0 1px white;pointer-events:none}#trick{position:absolute;left:14px;bottom:calc(38px + env(safe-area-inset-bottom));z-index:3;background:#ffbd45;box-shadow:0 4px #c88722;padding:10px 14px;font-size:12px}#powerStatus{position:absolute;top:calc(55px + env(safe-area-inset-top));left:12px;color:#17324d;font-size:12px;font-weight:950;text-shadow:0 1px white;pointer-events:none}#streakStatus{position:absolute;top:calc(100px + env(safe-area-inset-top));left:12px;color:#17324d;font-size:12px;font-weight:1000;text-shadow:0 1px 2px white;pointer-events:none}#trick.charged{background:#43d68b;box-shadow:0 4px #198b55;animation:loopGlow .8s infinite alternate}@keyframes loopGlow{from{filter:drop-shadow(0 0 2px #fff)}to{filter:drop-shadow(0 0 10px #fff36a)}}
+</style></head><body><div id="game"><canvas id="c"></canvas><div id="top" class="hidden"><div class="pill">⭐ <span id="score">0</span></div><div class="pill">🪙 <span id="coins">0</span></div><button id="pause" class="pill">Ⅱ</button></div><div id="bottom" class="hidden">TAP TO FLAP • COLLECT COINS • DODGE ROOFTOPS</div><div id="powerStatus" class="hidden"></div><div id="growthStatus" class="hidden"></div><div id="streakStatus" class="hidden"></div><button id="trick" class="hidden">LOOP ✨</button><button id="special" class="hidden">SPECIAL</button><div id="overlay"><div class="card" id="card"></div></div></div>
 <script>
-(()=>{
-const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
-const panel=document.getElementById('panel'),startBtn=document.getElementById('start'),hud=document.getElementById('hud'),hint=document.getElementById('hint');
-const scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),soundBtn=document.getElementById('sound');
-let W=0,H=0,dpr=1,state='ready',bird,obstacles=[],score=0,best=Number(localStorage.getItem('wingitBest')||0),last=0,spawn=0,ground=0,muted=false,audio=null;
-bestEl.textContent=best;
-function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ground=H-48;if(!bird)resetBird();}
-function resetBird(){bird={x:W*.29,y:H*.43,vy:0,r:17,rot:0};}
-function tone(freq=500,dur=.07){if(muted)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.045,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
-function start(){state='playing';score=0;spawn=0;obstacles=[];resetBird();scoreEl.textContent='0';panel.classList.add('hidden');hud.classList.remove('hidden');hint.classList.remove('hidden');flap();last=performance.now();}
-function flap(){if(state==='ready'){start();return}if(state==='over'){return}if(state==='playing'){bird.vy=-H*.48;tone(620,.06)}}
-function end(){state='over';tone(150,.2);if(score>best){best=score;localStorage.setItem('wingitBest',best);bestEl.textContent=best}
-panel.innerHTML=`<div class="card"><h2>GOOD TRY!</h2><h1 style="font-size:54px">${score}</h1><p>${score===0?'Every great flyer starts somewhere!':'You flew through '+score+' gate'+(score===1?'':'s')+'!'}</p><button id="again">FLY AGAIN</button><div class="small">Best flight: ${best}</div></div>`;panel.classList.remove('hidden');document.getElementById('again').addEventListener('click',e=>{e.stopPropagation();start()});hint.classList.add('hidden')}
-function cloud(x,y,s){ctx.fillStyle='#ffffffa8';ctx.beginPath();ctx.arc(x,y,18*s,0,Math.PI*2);ctx.arc(x+20*s,y-9*s,23*s,0,Math.PI*2);ctx.arc(x+44*s,y,17*s,0,Math.PI*2);ctx.fill()}
-function drawBackground(t){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#58d4ed');g.addColorStop(.72,'#b5f0df');g.addColorStop(1,'#f8d88c');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-cloud((W*.15+(t*.012)%(W+100))-50,H*.18,.75);cloud((W*.68-(t*.008)%(W+100))+50,H*.31,.55);
-ctx.fillStyle='#8bdc9b';ctx.beginPath();ctx.moveTo(0,ground-40);for(let x=0;x<=W+20;x+=20)ctx.lineTo(x,ground-35-Math.sin(x*.018+t*.0004)*18);ctx.lineTo(W,ground);ctx.lineTo(0,ground);ctx.fill();
-ctx.fillStyle='#f5c76d';ctx.fillRect(0,ground,W,H-ground);ctx.fillStyle='#fff0bd';for(let x=0;x<W;x+=28)ctx.fillRect((x-(t*.12)%28),ground+12,13,4);
+(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),overlay=document.getElementById('overlay'),card=document.getElementById('card'),top=document.getElementById('top'),bottom=document.getElementById('bottom'),scoreText=document.getElementById('score'),coinText=document.getElementById('coins');
+const worlds=[{id:'island',name:'Tropical Isles',emoji:'🏝️',sky:['#56d7ef','#c4f5d7'],ob:'#28b86d',ground:'#f5d17b',unlock:0},{id:'candy',name:'Candy Kingdom',emoji:'🍭',sky:['#f5a6d8','#b8c8ff'],ob:'#d96bb7',ground:'#ffd5ec',unlock:30},{id:'cloud',name:'Cloud City',emoji:'☁️',sky:['#8ab9ff','#e5f4ff'],ob:'#758bdc',ground:'#d8e8ff',unlock:70},{id:'volcano',name:'Volcano Valley',emoji:'🌋',sky:['#ff9867','#553c72'],ob:'#e75d3d',ground:'#4b405d',unlock:130}];
+const birds=[{id:'sunny',name:'Sunny',emoji:'🐤',unlock:0,color:'#ffc43d'},{id:'berry',name:'Berry',emoji:'🐦',unlock:25,color:'#e96da9'},{id:'mint',name:'Mint',emoji:'🐧',unlock:60,color:'#65d6b2'},{id:'comet',name:'Comet',emoji:'🦜',unlock:110,color:'#8e82ed'}];
+const stages=[{name:'Hatchling',fp:0,scale:.78},{name:'Baby',fp:40,scale:.90},{name:'Teenager',fp:110,scale:1.02},{name:'Adult',fp:220,scale:1.15}];let growth=JSON.parse(localStorage.wingGrowth||'{}'),trickTime=0,trickCooldown=0,trickCount=0,coinStreak=0,loopCharged=false,loopState=null;let W,H,dpr,ground,mode='menu',world=worlds[0],birdType=birds[0],bird,obstacles=[],particles=[],score=0,coins=Number(localStorage.wingCoins||0),best=Number(localStorage.wingBest||0),runCoins=0,spawn=0,last=0,elapsed=0,audio=null,powerups=[],effects={shield:0,magnet:0,speed:0},lives=1,abilityReady=true,abilityTimer=0,invuln=0,challenge=null;
+function size(){let r=c.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);ground=H-54;if(!bird)resetBird()}function resetBird(){bird={x:W*.28,y:H*.43,vy:0,r:17,rot:0}}
+function sound(f=500,d=.07){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();g.gain.setValueAtTime(.035,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.frequency.value=f;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+
+
+function birdProgress(){
+ let v=growth[birdType.id]||{fp:0,stage:0};
+ v.fp=Math.max(0,Number(v.fp)||0);
+ v.stage=stages.reduce((n,s,i)=>v.fp>=s.fp?i:n,0);
+ growth[birdType.id]=v;localStorage.wingGrowth=JSON.stringify(growth);return v;
 }
-function drawBird(){ctx.save();ctx.translate(bird.x,bird.y);ctx.rotate(bird.rot);ctx.fillStyle='#ffbd35';ctx.strokeStyle='#d87926';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,19,15,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#f28c35';ctx.beginPath();ctx.ellipse(-7,5,9,6,-.5,0,Math.PI*2);ctx.fill();ctx.fillStyle='white';ctx.beginPath();ctx.arc(8,-6,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#17324d';ctx.beginPath();ctx.arc(10,-6,2.5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ff7048';ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(27,4);ctx.lineTo(16,8);ctx.closePath();ctx.fill();ctx.restore()}
-function drawGate(o){const w=58;ctx.fillStyle='#28b86d';ctx.strokeStyle='#147d59';ctx.lineWidth=4;let topH=o.gapY-o.gap/2,bottomY=o.gapY+o.gap/2;ctx.fillRect(o.x,0,w,topH);ctx.strokeRect(o.x,0,w,topH);ctx.fillRect(o.x,bottomY,w,ground-bottomY);ctx.strokeRect(o.x,bottomY,w,ground-bottomY);ctx.fillStyle='#56dc83';ctx.fillRect(o.x-5,topH-18,w+10,18);ctx.strokeRect(o.x-5,topH-18,w+10,18);ctx.fillRect(o.x-5,bottomY,w+10,18);ctx.strokeRect(o.x-5,bottomY,w+10,18)}
-function update(dt,t){if(state!=='playing')return;const speed=Math.min(245,W*.57);bird.vy+=H*1.55*dt;bird.y+=bird.vy*dt;bird.rot=Math.min(.9,Math.max(-.55,bird.vy/600));
-spawn+=dt;if(spawn>1.48){spawn=0;const gap=Math.max(142,H*.23);const min=100+gap/2,max=ground-85-gap/2;obstacles.push({x:W+20,gapY:min+Math.random()*(max-min),gap,passed:false})}
-for(const o of obstacles){o.x-=speed*dt;if(!o.passed&&o.x+58<bird.x){o.passed=true;score++;scoreEl.textContent=score;tone(850,.05)}
-const bx=bird.x,by=bird.y,r=bird.r;const inX=bx+r>o.x-4&&bx-r<o.x+62;if(inX&&(by-r<o.gapY-o.gap/2+4||by+r>o.gapY+o.gap/2-4))return end()}
-obstacles=obstacles.filter(o=>o.x>-80);if(bird.y+bird.r>ground||bird.y-bird.r<0)return end()}
-function render(t){drawBackground(t);for(const o of obstacles)drawGate(o);if(bird)drawBird();if(state==='ready'){bird.y=H*.43+Math.sin(t*.003)*7;drawBird()} }
-function loop(t){const dt=Math.min((t-last)/1000||0,.035);last=t;if(state==='playing')update(dt,t);render(t);requestAnimationFrame(loop)}
-canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='over')return;flap()});
-startBtn.addEventListener('click',start);
-soundBtn.addEventListener('click',e=>{e.stopPropagation();muted=!muted;soundBtn.textContent=muted?'🔇':'🔊';if(!muted)tone()});
-window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();flap()}});
-window.addEventListener('resize',resize);resize();requestAnimationFrame(loop);
-})();
-</script>
-</body>
-</html>
+function addFeathers(n){
+  let v=birdProgress();v.fp+=n;v.stage=stages.reduce((a,s,i)=>v.fp>=s.fp?i:a,0);
+  growth[birdType.id]=v;localStorage.wingGrowth=JSON.stringify(growth);
+  refreshGrowth();
+}
+function refreshGrowth(){
+  let el=document.getElementById('growthStatus');
+  let v=birdProgress();
+  if(el)el.textContent='🌱 '+stages[v.stage].name+' • '+v.fp+' FP';
+  let streak=document.getElementById('streakStatus');
+  if(streak){
+    streak.textContent=v.stage>=3?(loopCharged?'✨ BIG LOOP CHARGED — NEXT GATE SAFE':'🪙 COIN STREAK '+coinStreak+'/10'):'';
+  }
+  let b=document.getElementById('trick');
+  if(b){
+    b.classList.toggle('hidden',mode!=='playing'||v.stage<3);
+    b.classList.toggle('charged',loopCharged);
+    b.textContent=loopCharged?'BIG LOOP READY! ✨':'LOOP '+coinStreak+'/10';
+    b.disabled=!loopCharged||!!loopState;
+    b.style.opacity=b.disabled?'.72':'1';
+  }
+}
+function doTrick(){
+  if(mode!=='playing'||birdProgress().stage<3||!loopCharged||loopState)return;
+  let target=obstacles.find(o=>!o.passed&&o.x+58>=bird.x-10);
+  if(target)target.loopCleared=true;
+  loopState={time:0,duration:1.12,startX:bird.x,startY:bird.y,radius:Math.max(42,Math.min(58,bird.r*3.1)),target};
+  loopCharged=false;coinStreak=0;trickCount++;
+  runCoins+=2;addFeathers(2);
+  coinText.textContent=coins+runCoins;sound(1180,.14);refreshGrowth();
+}
+
+function todayKey(){let d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function loadChallenge(){
+ let key=todayKey(),saved=JSON.parse(localStorage.wingDaily||'null');
+ if(!saved||saved.day!==key){
+  let types=[{type:'coins',goal:10,label:'Collect 10 coins'},{type:'gates',goal:12,label:'Pass 12 gates'},{type:'flights',goal:2,label:'Complete 2 flights'}];
+  let pick=types[(new Date().getDate()+new Date().getMonth())%types.length];
+  saved={day:key,type:pick.type,goal:pick.goal,label:pick.label,progress:0,claimed:false};
+  localStorage.wingDaily=JSON.stringify(saved);
+ }
+ challenge=saved;
+}
+function saveChallenge(){localStorage.wingDaily=JSON.stringify(challenge)}
+function addChallengeProgress(type,n=1){
+ loadChallenge();if(challenge.type===type&&!challenge.claimed){challenge.progress=Math.min(challenge.goal,challenge.progress+n);saveChallenge()}
+}
+function challengeScreen(){
+ loadChallenge();mode='challenge';
+ let done=challenge.progress>=challenge.goal;
+ card.innerHTML=`<h2>DAILY CHALLENGE</h2><p>${challenge.label}</p><h1 style="font-size:42px">${challenge.progress}/${challenge.goal}</h1><p>${done?'Challenge complete!':'Keep playing to reach your goal.'}</p>${challenge.claimed?'<p>🏆 Reward already collected today</p>':done?'<button id="claim">CLAIM 20 COINS</button>':''}<button class="secondary" id="back">BACK</button>`;
+ if(done&&!challenge.claimed)document.getElementById('claim').onclick=()=>{coins+=20;addFeathers(10);localStorage.wingCoins=coins;challenge.claimed=true;saveChallenge();challengeScreen()};
+ document.getElementById('back').onclick=menu;
+}
+function updatePowerStatus(){
+ let active=[];if(effects.shield>0)active.push('🛡️ SHIELD');if(effects.magnet>0)active.push('🧲 MAGNET');if(effects.speed>0)active.push('⚡ SPEED'); 
+ let status=document.getElementById('powerStatus');status.textContent=active.join('  •  ')+(lives>1?'  •  ❤️ '+lives:'');
+}
+function activateSpecial(){
+ if(mode!=='playing'||!abilityReady)return;
+ abilityReady=false;abilityTimer=8;
+ if(birdType.id==='sunny'){effects.shield=Math.max(effects.shield,5);sound(780,.12)}
+ else if(birdType.id==='berry'){effects.magnet=Math.max(effects.magnet,8);sound(980,.12)}
+ else if(birdType.id==='mint'){effects.speed=Math.max(effects.speed,5);sound(540,.16)}
+ else {bird.vy=-H*.72;effects.shield=Math.max(effects.shield,2);sound(1100,.14)}
+ document.getElementById('special').textContent='RECHARGING';
+ updatePowerStatus();
+}
+function menu(){mode='menu';top.classList.add('hidden');bottom.classList.add('hidden');overlay.classList.remove('hidden');card.innerHTML=`<h1>WING IT!</h1><h2>SKY ADVENTURE V5</h2><p>Grow your bird, collect 10 coins in a row and unleash a giant loop that clears the next rooftop gate!</p><button id="play">PLAY ADVENTURE</button><button class="secondary" id="collection">MY COLLECTION</button><button class="secondary" id="daily">DAILY CHALLENGE</button><p class="small">Best flight: ${best} gates • Coins: ${coins}</p>`;document.getElementById('play').onclick=selectWorld;document.getElementById('collection').onclick=collection;document.getElementById('daily').onclick=challengeScreen}
+function selectWorld(){mode='select';let s=`<h2>CHOOSE YOUR WORLD</h2><p>New skies unlock as you collect coins.</p><div class="worlds">`;worlds.forEach(w=>s+=`<button class="choice ${world.id===w.id?'selected':''}" data-world="${w.id}" ${coins<w.unlock?'disabled':''}><span>${w.emoji}</span>${w.name}<br>${coins<w.unlock?'🔒 '+w.unlock+' coins':'READY'}</button>`);card.innerHTML=s+`</div><button id="next">CHOOSE BIRD</button><button class="secondary" id="back">BACK</button>`;card.querySelectorAll('[data-world]').forEach(b=>b.onclick=()=>{world=worlds.find(w=>w.id===b.dataset.world);selectWorld()});document.getElementById('next').onclick=selectBird;document.getElementById('back').onclick=menu}
+function selectBird(){mode='bird';let s=`<h2>CHOOSE YOUR FLYER</h2><p>Every bird has its own style.</p><div class="birds">`;birds.forEach(b=>s+=`<button class="choice ${birdType.id===b.id?'selected':''}" data-bird="${b.id}" ${coins<b.unlock?'disabled':''}><span>${b.emoji}</span>${b.name}<br>${coins<b.unlock?'🔒 '+b.unlock+' coins':'READY'}</button>`);card.innerHTML=s+`</div><button id="go">LET'S FLY!</button><button class="secondary" id="back">BACK</button>`;card.querySelectorAll('[data-bird]').forEach(b=>b.onclick=()=>{birdType=birds.find(v=>v.id===b.dataset.bird);selectBird()});document.getElementById('go').onclick=start;document.getElementById('back').onclick=selectWorld}
+function collection(){mode='collection';card.innerHTML=`<h2>MY COLLECTION</h2><p>🪙 ${coins} coins collected<br>🏆 Best flight: ${best} gates</p><div class="birds">${birds.map(b=>{let v=growth[b.id]||{fp:0,stage:0};let si=stages.reduce((a,s,i)=>v.fp>=s.fp?i:a,0);return `<div class="choice"><span>${b.emoji}</span>${b.name}<br>${coins>=b.unlock?'Unlocked':'Unlock at '+b.unlock+' coins'}<br><small>${stages[si].name} • ${v.fp||0} FP</small></div>`}).join('')}</div><p class="small">Earn Feather Points by flying, passing gates, collecting coins and completing daily challenges.</p><button id="back">BACK</button>`;document.getElementById('back').onclick=menu}
+function start(){mode='playing';score=0;runCoins=0;coinStreak=0;loopCharged=false;loopState=null;spawn=0;elapsed=0;obstacles=[];particles=[];powerups=[];effects={shield:0,magnet:0,speed:0};lives=1;abilityReady=true;abilityTimer=0;invuln=0;resetBird();scoreText.textContent='0';coinText.textContent=coins;overlay.classList.add('hidden');top.classList.remove('hidden');bottom.classList.remove('hidden');document.getElementById('powerStatus').classList.remove('hidden');document.getElementById('growthStatus').classList.remove('hidden');document.getElementById('streakStatus').classList.remove('hidden');document.getElementById('special').classList.remove('hidden');document.getElementById('special').textContent='SPECIAL';updatePowerStatus();trickTime=0;trickCooldown=0;trickCount=0;refreshGrowth();flap();last=performance.now()}
+function flap(){if(mode==='playing'){bird.vy=-H*.47;sound(650,.055);for(let i=0;i<3;i++)particles.push({x:bird.x-13,y:bird.y+5,vx:-30-Math.random()*40,vy:(Math.random()-.5)*70,life:.35})}}
+function pause(){if(mode!=='playing')return;mode='paused';document.getElementById('special').classList.add('hidden');document.getElementById('trick').classList.add('hidden');overlay.classList.remove('hidden');card.innerHTML=`<h2>PAUSED</h2><p>Catch your breath, flyer!</p><button id="resume">CONTINUE</button><button class="secondary" id="quit">END FLIGHT</button>`;document.getElementById('resume').onclick=()=>{mode='playing';document.getElementById('special').classList.remove('hidden');refreshGrowth();overlay.classList.add('hidden');last=performance.now()};document.getElementById('quit').onclick=menu}
+function gameOver(){if(mode!=='playing')return;addFeathers(Math.max(3,score*2+runCoins));mode='over';document.getElementById('special').classList.add('hidden');document.getElementById('trick').classList.add('hidden');document.getElementById('growthStatus').classList.add('hidden');document.getElementById('streakStatus').classList.add('hidden');document.getElementById('powerStatus').classList.add('hidden');addChallengeProgress('flights',1);if(score>best){best=score;localStorage.wingBest=best}coins+=runCoins;addChallengeProgress('coins',runCoins);localStorage.wingCoins=coins;top.classList.add('hidden');bottom.classList.add('hidden');overlay.classList.remove('hidden');card.innerHTML=`<h2>FLIGHT COMPLETE!</h2><h1 style="font-size:55px">${score}</h1><p>Gates passed<br>🪙 ${runCoins} coins collected<br>🏆 Best: ${best}</p><button id="again">FLY AGAIN</button><button class="secondary" id="home">HOME</button>`;document.getElementById('again').onclick=selectWorld;document.getElementById('home').onclick=menu;sound(170,.18)}
+function background(t){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,world.sky[0]);g.addColorStop(1,world.sky[1]);x.fillStyle=g;x.fillRect(0,0,W,H);for(let i=0;i<5;i++){let cx=((i*143-t*.018)%(W+130)+W+130)%(W+130)-50,cy=H*(.16+(i%3)*.12);x.fillStyle='#ffffff99';x.beginPath();x.arc(cx,cy,17,0,7);x.arc(cx+22,cy-8,22,0,7);x.arc(cx+45,cy,16,0,7);x.fill()}for(let i=0;i<6;i++){let bx=((i*117-t*.035)%(W+100)+W+100)%(W+100)-40,by=ground-35-(i%2)*13;x.fillStyle=world.id==='candy'?'#efb1db':world.id==='cloud'?'#d5e4ff':world.id==='volcano'?'#8b625d':'#e8b875';x.fillRect(bx,by,48,35);x.fillStyle='#fff0c5';x.beginPath();x.moveTo(bx-5,by);x.lineTo(bx+24,by-22);x.lineTo(bx+53,by);x.fill();if(i===2){x.fillRect(bx+19,by-42,10,42);x.beginPath();x.moveTo(bx+14,by-42);x.lineTo(bx+24,by-59);x.lineTo(bx+34,by-42);x.fill()}}x.fillStyle=world.ground;x.fillRect(0,ground,W,H-ground);x.fillStyle='#ffffff55';for(let i=0;i<W;i+=32)x.fillRect((i-t*.12%32),ground+13,14,4)}
+function gate(o){
+ let w=58,a=o.gapY-o.gap/2,b=o.gapY+o.gap/2;
+ let wall=world.id==='candy'?'#d978b6':world.id==='cloud'?'#879be0':world.id==='volcano'?'#9b5948':'#d58b50';
+ let roof=world.id==='candy'?'#ffc9ed':world.id==='cloud'?'#dce9ff':world.id==='volcano'?'#e58b5d':'#f5d58b';
+ function building(y,h,upper){
+  x.fillStyle=wall;x.strokeStyle='#704b45';x.lineWidth=2.5;x.fillRect(o.x,y,w,h);x.strokeRect(o.x,y,w,h);
+  x.fillStyle=roof;x.beginPath();
+  if(upper){x.moveTo(o.x-4,y+h);x.lineTo(o.x+w/2,y+h-23);x.lineTo(o.x+w+4,y+h);}
+  else{x.moveTo(o.x-4,y);x.lineTo(o.x+w/2,y+23);x.lineTo(o.x+w+4,y);}
+  x.closePath();x.fill();x.stroke();
+  x.fillStyle='#fff1c5';
+  if(upper){x.fillRect(o.x+10,Math.max(5,y+h-17),10,12);x.fillRect(o.x+38,Math.max(5,y+h-17),10,12);}
+  else{x.fillRect(o.x+10,y+8,10,12);x.fillRect(o.x+38,y+8,10,12);}
+ }
+ building(0,a,true);building(b,ground-b,false);
+ // Small steeple detail on selected upper rooftops.
+ if(world.id==='island'||world.id==='cloud'){
+  x.fillStyle=roof;x.strokeStyle='#704b45';x.beginPath();
+  x.moveTo(o.x+22,a);x.lineTo(o.x+29,a-32);x.lineTo(o.x+36,a);x.closePath();x.fill();x.stroke();
+  x.fillRect(o.x+28,Math.max(4,a-43),2,12);
+ }
+}
+function drawBird(){let st=birdProgress().stage;x.save();x.translate(bird.x,bird.y);x.rotate(bird.rot);x.scale(stages[st].scale,stages[st].scale);x.fillStyle=birdType.color;x.strokeStyle='#8b592c';x.lineWidth=2.5;x.beginPath();x.ellipse(0,0,19,15,0,0,7);x.fill();x.stroke();x.fillStyle='white';x.beginPath();x.arc(8,-6,6,0,7);x.fill();x.fillStyle='#17324d';x.beginPath();x.arc(10,-6,2.5,0,7);x.fill();x.fillStyle='#ff7048';x.beginPath();x.moveTo(16,0);x.lineTo(27,4);x.lineTo(16,8);x.fill();x.fillStyle='#ffffff99';x.beginPath();x.ellipse(-7,5,8,5,-.5,0,7);x.fill();if(st>=1){x.fillStyle=birdType.color;x.beginPath();x.ellipse(-15,-13,7,11,-.4,0,7);x.fill()}if(st>=2){x.fillStyle='#ffffffbb';x.beginPath();x.ellipse(-5,11,10,4,.2,0,7);x.fill()}if(st>=3){x.fillStyle='#ffd85a';x.beginPath();x.arc(-3,-17,3,0,7);x.fill()}x.restore()}
+function update(dt){
+ if(mode!=='playing')return;
+ elapsed+=dt;
+ if(trickTime>0)trickTime=Math.max(0,trickTime-dt);if(trickCooldown>0)trickCooldown=Math.max(0,trickCooldown-dt);if(abilityTimer>0){abilityTimer-=dt;if(abilityTimer<=0){abilityReady=true;document.getElementById('special').textContent='SPECIAL'}}
+ for(let k of Object.keys(effects))effects[k]=Math.max(0,effects[k]-dt);invuln=Math.max(0,invuln-dt);
+ updatePowerStatus();
+ let speed=Math.min(260,W*.59)+Math.min(75,elapsed*2.2);if(effects.speed>0)speed*=1.55;
+ if(loopState){
+    loopState.time=Math.min(loopState.duration,loopState.time+dt);
+    let p=loopState.time/loopState.duration,angle=p*Math.PI*2;
+    bird.x=loopState.startX+loopState.radius*(Math.cos(angle)-1);
+    bird.y=loopState.startY+loopState.radius*Math.sin(angle);
+    bird.rot=angle;
+    if(p>=1){bird.x=loopState.startX;bird.y=loopState.startY;bird.vy=0;bird.rot=0;loopState=null;refreshGrowth()}
+  }else{
+    bird.vy+=H*1.52*dt;bird.y+=bird.vy*dt;
+    bird.rot=Math.max(-.55,Math.min(.9,bird.vy/600));
+  }
+ spawn+=dt;
+ if(spawn>1.48){spawn=0;let gap=Math.max(145,H*.235),min=105+gap/2,max=ground-95-gap/2;obstacles.push({x:W+20,gapY:min+Math.random()*(max-min),gap,coin:false,got:false})}
+ // A power-up appears periodically in the safe gap between gates.
+ if(Math.floor(elapsed/7)!==Math.floor((elapsed-dt)/7)){
+  let o=obstacles[obstacles.length-1];if(o)powerups.push({x:o.x+28,y:o.gapY,type:['shield','magnet','speed','heart'][Math.floor(Math.random()*4)],got:false});
+ }
+ for(let o of obstacles){
+  o.x-=speed*dt;
+  if(!o.coin&&o.x<bird.x+65){o.coin=true;o.coinY=o.gapY+(Math.random()-.5)*o.gap*.45}
+  if(o.coin&&!o.got&&effects.magnet>0&&Math.hypot(o.x+29-bird.x,o.coinY-bird.y)<150){o.coinY+=(bird.y-o.coinY)*Math.min(1,dt*4)}
+  if(o.coin&&!o.got&&Math.hypot(o.x+29-bird.x,o.coinY-bird.y)<28){
+    o.got=true;runCoins++;coinStreak=Math.min(10,coinStreak+1);
+    if(coinStreak>=10&&birdProgress().stage>=3)loopCharged=true;
+    addFeathers(1);coinText.textContent=coins+runCoins;sound(920,.08);refreshGrowth();
+  }
+  if(o.coin&&!o.got&&!o.coinMissed&&o.x+58<bird.x-18){o.coinMissed=true;coinStreak=0;refreshGrowth()}
+  if(!o.passed&&o.x+58<bird.x){o.passed=true;score++;addFeathers(1);addChallengeProgress('gates',1);scoreText.textContent=score;sound(790,.04)}
+  if(!o.loopCleared&&invuln<=0&&bird.x+bird.r>o.x&&bird.x-bird.r<o.x+58&&(bird.y-bird.r<o.gapY-o.gap/2+3||bird.y+bird.r>o.gapY+o.gap/2-3)){
+   if(effects.shield>0){effects.shield=0;invuln=1.1;o.passed=true;bird.vy=-H*.25;sound(300,.12)}
+   else if(lives>1){lives--;invuln=1.1;bird.y=o.gapY;bird.vy=-H*.35;sound(300,.12)}
+   else return gameOver();
+  }
+ }
+ obstacles=obstacles.filter(o=>o.x>-90);
+ for(let p of powerups){p.x-=speed*dt;if(!p.got&&Math.hypot(p.x-bird.x,p.y-bird.y)<29){p.got=true;if(p.type==='heart')lives=Math.min(3,lives+1);else effects[p.type]=Math.max(effects[p.type],p.type==='shield'?7:8);sound(1050,.12)}}
+ powerups=powerups.filter(p=>p.x>-40&&!p.got);
+ if(bird.y+bird.r>ground||bird.y-bird.r<0){if(effects.shield>0){effects.shield=0;bird.y=ground-40;bird.vy=-H*.3}else if(lives>1){lives--;bird.y=H*.45;bird.vy=-H*.3}else return gameOver()}
+}
+function drawLoopTrail(){
+  if(!loopState)return;
+  let p=loopState.time/loopState.duration,angle=p*Math.PI*2;
+  x.save();x.beginPath();x.arc(loopState.startX-loopState.radius,loopState.startY,loopState.radius,-Math.PI/2,-Math.PI/2+angle);
+  x.strokeStyle='#fff36a';x.lineWidth=7;x.shadowColor='#fff36a';x.shadowBlur=18;x.lineCap='round';x.stroke();x.restore();
+}
+function draw(t){background(t);for(let p of powerups){if(!p.got){x.font='25px system-ui';x.textAlign='center';x.fillText(({shield:'🛡️',magnet:'🧲',speed:'⚡',heart:'❤️'})[p.type],p.x,p.y)}}for(let o of obstacles){gate(o);if(o.coin&&!o.got){x.fillStyle='#ffd33d';x.strokeStyle='#b97818';x.lineWidth=2;x.beginPath();x.arc(o.x+29,o.coinY,10,0,7);x.fill();x.stroke();x.fillStyle='#fff4a4';x.fillRect(o.x+27,o.coinY-6,3,12)}}drawLoopTrail();if(bird)drawBird();if(['menu','select','bird','collection'].includes(mode)){if(!bird)resetBird();bird.y=H*.44+Math.sin(t*.003)*7;drawBird()}}
+function loop(t){let dt=Math.min((t-last)/1000||0,.035);last=t;update(dt);draw(t);requestAnimationFrame(loop)}
+c.addEventListener('pointerdown',e=>{e.preventDefault();if(mode==='playing')flap()});document.getElementById('pause').onclick=pause;document.getElementById('special').onclick=activateSpecial;document.getElementById('trick').onclick=doTrick;window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();flap()}});window.addEventListener('resize',size);size();menu();requestAnimationFrame(loop)})();
+// V5: 10-coin consecutive streak charges a large circular loop; loop clears the next gate; live Feather Point status.
+</script></div></body></html>
